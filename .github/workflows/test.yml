@@ -1,0 +1,19 @@
+name: xv6 recovery
+
+on: [push, pull_request]
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    env:
+      TOOLPREFIX: riscv64-linux-gnu-
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install RISC-V tools and QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-riscv64-linux-gnu binutils-riscv64-linux-gnu qemu-system-misc bc
+      - name: Build xv6
+        run: bash lab/build.sh 1
+      - name: Test file system recovery
+        run: ./test-xv6.py crash
